@@ -874,14 +874,10 @@ data_labeled <- weighted_summary %>%
       TRUE ~ sprintf("%s (%s, %s)", pooled_display,
                      disp_range(Low), disp_range(High))
     ),
-    # est.lab with an en dash, for the figure.
-    est_fig = case_when(
-      is.na(WeightedInvMean)   ~ NA_character_,
-      count == 1               ~ pooled_display,
-      is.na(Low) | is.na(High) ~ pooled_display,
-      TRUE ~ sprintf("%s (%s–%s)", pooled_display,
-                     disp_range(Low), disp_range(High))
-    ),
+    # Figure text columns: pooled NNS (95% CI), observed range.
+    ci_fig = sprintf("%s (%s–%s)", pooled_display, n_fmt(CI_low), n_fmt(CI_high)),
+    range_fig = if_else(count == 1 | is.na(Low) | is.na(High), "",
+                        sprintf("%s–%s", disp_range(Low), disp_range(High))),
     # n on the figure counts the interventions that contribute to the point and
     # the bar (a screened count and a case count), not the group's membership.
     option_label = sprintf("%s (n=%d)", option_name, n_non_missing)
@@ -1345,9 +1341,9 @@ rio::export(
 
 One figure per case definition: pooled NNS by screening point, screening method and subpopulation, on a log axis. `Figure_pooled_nns_af` is Figure 2 of the manuscript and `Figure_pooled_nns_bplus` is Figure 3. The title and legend of every figure from here on are held in this document, worded as in the manuscript, so each image file carries the plot alone.
 
-**Figure 2: Pooled number needed to screen (NNS) for all forms of TB.** Forest plot detailing the pooled number needed to screen (NNS) for all forms of TB, disaggregated by screening point (section A), screening method (section B) and subpopulation (section C). Solid points are pooled estimates over the n interventions in each group that recorded both a screened count and a case count. Bars show the observed range of per-intervention values. A bar ending in an arrow has an undefined upper end, because an intervention in that group screened people and found no one with TB.
+**Figure 2: Pooled number needed to screen (NNS) for all forms of TB.** Forest plot detailing the pooled number needed to screen (NNS) for all forms of TB, disaggregated by screening point (section A), screening method (section B) and subpopulation (section C). Solid points are pooled estimates over the n interventions in each group that recorded both a screened count and a case count. The first column on the right gives each estimate with its 95% confidence interval, which for most groups is narrower than the point on the figure and is not drawn. Translucent points are the individual interventions. Bars, and the second column on the right, show the observed range of their values. A bar ending in an arrow has an undefined upper end, because an intervention in that group screened people and found no one with TB.
 
-**Figure 3: Pooled number needed to screen (NNS) for bacteriologically confirmed TB (B+ TB).** Forest plot detailing the pooled number needed to screen (NNS) for bacteriologically confirmed TB (B+ TB), disaggregated by screening point (section A), screening method (section B) and subpopulation (section C). Solid points are pooled estimates over the n interventions in each group that recorded both a screened count and a case count. Bars show the observed range of per-intervention values. A bar ending in an arrow has an undefined upper end, because an intervention in that group screened people and found no one with TB.
+**Figure 3: Pooled number needed to screen (NNS) for bacteriologically confirmed TB (B+ TB).** Forest plot detailing the pooled number needed to screen (NNS) for bacteriologically confirmed TB (B+ TB), disaggregated by screening point (section A), screening method (section B) and subpopulation (section C). Solid points are pooled estimates over the n interventions in each group that recorded both a screened count and a case count. The first column on the right gives each estimate with its 95% confidence interval, which for most groups is narrower than the point on the figure and is not drawn. Translucent points are the individual interventions. Bars, and the second column on the right, show the observed range of their values. A bar ending in an arrow has an undefined upper end, because an intervention in that group screened people and found no one with TB.
 
 Writes `Figure_pooled_nns_af` and `Figure_pooled_nns_bplus` to `output/`.
 
@@ -1360,7 +1356,7 @@ Writes `Figure_pooled_nns_af` and `Figure_pooled_nns_bplus` to `output/`.
 
 # The bar is the observed range of per-intervention NNS, not a CI; the point is
 # pooled over totals. A zero-case intervention runs its bar off the panel and
-# plots no dot.
+# plots no dot. The 95% CI is printed, not drawn.
 
 # Geometry: one 1060 px-wide canvas drawn in a single panel, so a layout px maps
 # to a fixed number of mm. 159 mm is the manuscript's A4 text column.
@@ -1448,16 +1444,19 @@ nns_figure <- function(which_nns, x_title, x_limits = X_LIMITS, x_breaks = X_BRE
       all(on_axis >= X_MIN & on_axis <= X_MAX)
   )
 
-  # Columns sized to the widest string; 288/116 are the floor.
+  # Columns sized to the widest string; 288 is the label floor.
   w_lab <- max(288, ceiling(max(str_w_px(cats$option_label, 15.5))) + 2 * PAD)
-  w_est <- max(116, ceiling(max(str_w_px(cats$est_fig, 15))) + 2 * PAD)
-  if (w_lab > 288 || w_est > 116) {
-    message("figure columns widened for ", fam, ": labels ", w_lab, " px, estimates ", w_est, " px")
+  w_ci  <- ceiling(max(str_w_px(c(cats$ci_fig, "NNS (95% CI)"), 15))) + 2 * PAD
+  w_rng <- ceiling(max(str_w_px(c(cats$range_fig, "Range"), 15))) + PAD
+  w_est <- w_ci + w_rng
+  if (w_lab > 288) {
+    message("figure label column widened for ", fam, ": ", w_lab, " px")
   }
   x_lab   <- PAD_SIDE + w_lab - PAD           # labels are right-aligned here
   x_plot0 <- PAD_SIDE + w_lab
   w_plot  <- CONTENT_W - w_lab - w_est
   x_est   <- PAD_SIDE + CONTENT_W - w_est + PAD
+  x_rng   <- x_est + w_ci
   x_of <- function(v) {
     x_plot0 + (log10(v) - log10(X_MIN)) / (log10(X_MAX) - log10(X_MIN)) * w_plot
   }
@@ -1554,10 +1553,15 @@ nns_figure <- function(which_nns, x_title, x_limits = X_LIMITS, x_breaks = X_BRE
               aes(x = x_lab - str_w_px(n_lab, 15.5) - lab_gap, y = yy(y_mid),
                   label = option_name),
               hjust = 1, vjust = 0.5, size = tsz(15.5), family = fam, colour = ink) +
-    # estimate column
-    geom_text(data = rows, aes(x = x_est, y = yy(y_mid), label = est_fig),
+    # estimate columns
+    geom_text(data = rows, aes(x = x_est, y = yy(y_mid), label = ci_fig),
               hjust = 0, vjust = 0.5, size = tsz(15), family = fam, colour = ink) +
-    annotate("text", x = x_est, y = yy(sec$text_y[1]), label = "NNS (range)",
+    annotate("text", x = x_est, y = yy(sec$text_y[1]), label = "NNS (95% CI)",
+             hjust = 0, vjust = 0, size = tsz(NOTE_PX), fontface = "bold",
+             family = fam, colour = "#000000") +
+    geom_text(data = rows, aes(x = x_rng, y = yy(y_mid), label = range_fig),
+              hjust = 0, vjust = 0.5, size = tsz(15), family = fam, colour = ink) +
+    annotate("text", x = x_rng, y = yy(sec$text_y[1]), label = "Range",
              hjust = 0, vjust = 0, size = tsz(NOTE_PX), fontface = "bold",
              family = fam, colour = "#000000") +
     # axis
