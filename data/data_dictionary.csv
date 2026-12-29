@@ -1,0 +1,40 @@
+variable,definition,type,values,n_blank,paper_term
+intervention_id,Unique row identifier: project code plus intervention number within the project,text,P##_i##,0,Intervention
+project_code,Project (one TB REACH grant). Neutral code that does not name the grantee. A project can have several interventions,text,P01 to P35,0,Project
+country,Country where the project was implemented,text,25 countries,0,Country
+who_region,WHO region of the country,text,African Region; Eastern Mediterranean Region; European Region; Region of the Americas; South-East Asia Region; Western Pacific Region,0,WHO region
+year_implemented,Main year of implementation of the project,integer,2011 to 2024,3,Main year of implementation
+screening_point,"Where in the prison pathway people were screened, as recorded. ""Intake and In-prison"" and ""Intake, In-prison"" mean the same",text,"Combinations of Intake, In-prison, Exit and Post-prison; or Detention-associated environment",0,Screening point (Intake = Entry)
+presumptive_criteria,"Criteria used to classify a person as having presumptive TB, as recorded. One row reads ""Not specified""",text,Free text,3,Presumptive TB criteria
+screened,Number of people screened for TB by any method. Blank where a referral-based intervention recorded no screened count,integer,0 or more,3,Screened
+presumptive,Number of people who met the criteria for testing. Blank where no count specific to the intervention was available,integer,0 or more,3,Presumptive TB
+tested,Number of people who received a diagnostic evaluation for TB. Can exceed presumptive where people were tested regardless of symptoms. Blank where no count comparable with the other counts was available,integer,0 or more,1,Tested
+tb_af,"Number of people diagnosed with TB, all forms: bacteriologically confirmed plus clinically diagnosed",integer,0 or more,0,All forms of TB
+tb_bplus,"Number of people diagnosed with bacteriologically confirmed TB: positive by smear microscopy, culture or a WHO-recommended rapid test. Subset of tb_af",integer,0 or more,0,Bacteriologically confirmed TB (B+)
+wave,TB REACH funding wave of the project,text,Wave 1; Wave 2; Wave 3; Wave 4; Wave 6; Wave 7; Wave 9; Wave 10,0,Funding wave
+screening_stage_mass_screening,People were reached by mass screening in the prison,binary,1 = yes; 0 = no,0,Mass screening
+screening_stage_entry_screening,People were reached by screening on entry to prison,binary,1 = yes; 0 = no,0,Entry screening
+screening_stage_referral_screening,People were reached by referral for screening,binary,1 = yes; 0 = no,0,Referral screening
+screening_stage_exit_screening,People were reached by screening on exit from prison,binary,1 = yes; 0 = no,0,Exit screening
+screening_stage_other,Description of a stage outside the four above. Empty: every intervention fell within them,text,Empty,67,Not used
+screening_point_intake,Screening point included entry to prison,binary,1 = yes; 0 = no,0,Entry
+screening_point_in_prison,Screening point included time in prison,binary,1 = yes; 0 = no,0,In-prison
+screening_point_exit,Screening point included exit from prison,binary,1 = yes; 0 = no,0,Exit
+screening_point_post_prison,Screening point included the period after release,binary,1 = yes; 0 = no,0,Post-prison
+screening_point_other,Description of a screening point outside the four above. Blank = none,text,Free text,66,Not used
+screening_methods_symptom,Symptom screening was used,binary,1 = yes; 0 = no,0,Symptom
+screening_methods_cxr,"Chest X-ray was used, with or without artificial-intelligence reading",binary,1 = yes; 0 = no,0,CXR
+screening_methods_cxr_ai,Chest X-ray with artificial-intelligence reading was used. Always also coded 1 in screening_methods_cxr,binary,1 = yes; 0 = no,0,CXR-AI
+screening_methods_risk_factor,Risk factors for TB were recorded as a screening method,binary,1 = yes; 0 = no,0,Risk Factor
+screening_methods_contact_tracing,Contact tracing was used,binary,1 = yes; 0 = no,0,Contact Tracing
+screening_methods_hiv,HIV was recorded as a screening method. HIV can also appear in presumptive_criteria where this is 0,binary,1 = yes; 0 = no,0,HIV
+testing_methods_genexpert,GeneXpert (rapid molecular test) was used,binary,1 = yes; 0 = no,1,GeneXpert
+testing_methods_culture,Culture was used,binary,1 = yes; 0 = no,1,Culture
+testing_methods_tst,Tuberculin skin test was used. Not shown in the paper's tables because it tests for infection rather than disease,binary,1 = yes; 0 = no,1,Tuberculin skin testing
+testing_methods_smear,Smear microscopy was used,binary,1 = yes; 0 = no,1,Smear
+subpopulation_prisoners,People deprived of liberty were screened,binary,1 = yes; 0 = no,0,PDL
+subpopulation_ex_prisoners,People released from prison were screened,binary,1 = yes; 0 = no,0,Ex-PDL
+subpopulation_staff,Prison staff were screened,binary,1 = yes; 0 = no,0,Staff
+subpopulation_staff_family,Families of prison staff were screened,binary,1 = yes; 0 = no,0,Staff Family
+subpopulation_prisoner_family,Family members of people deprived of liberty were screened,binary,1 = yes; 0 = no,0,PDL Family
+subpopulation_other,Description of a population outside the five above. Blank = none,text,Free text,65,Other

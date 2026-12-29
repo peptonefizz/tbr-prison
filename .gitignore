@@ -21,6 +21,7 @@ Rplots.pdf
 !_quarto.yml
 !README.md
 !/data/tbr_prison.csv
+!/data/data_dictionary.csv
 
 # renv: the lockfile and the activation shim are the reproducibility record and
 # must be tracked. The project library itself must never be.

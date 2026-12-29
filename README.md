@@ -1,6 +1,6 @@
 # TB screening in people deprived of liberty
 
-Analysis code and intervention-level data for a multi-country mixed-methods study of TB REACH-funded interventions that screened people deprived of liberty (PDL): 67 interventions across 35 projects, 25 countries, waves 1–11 (2011–2024).
+Analysis code and intervention-level data for a multi-country mixed-methods study of TB REACH-funded interventions that screened people deprived of liberty (PDL): 67 interventions across 35 projects in 25 countries.
 
 ## Layout
 
@@ -12,6 +12,7 @@ tbr-analysis/
 │   └── 02_map.qmd      # country map
 ├── data/
 │   ├── tbr_prison.csv          # published analysis input
+│   ├── data_dictionary.csv     # definition of every column in tbr_prison.csv
 │   └── tbr_project_details.csv # generated project summary (untracked)
 ├── output/             # generated tables, figures and HTML reports (untracked)
 ├── session-info/       # per-step package/session records (untracked)
@@ -19,7 +20,7 @@ tbr-analysis/
 └── _quarto.yml         # shared configuration; renders analysis and map
 ```
 
-Raw extractions, source reports, manuscript drafts and qualitative exports are excluded from Git. Only `data/tbr_prison.csv` is allowed as a public data file.
+Raw extractions, source reports, manuscript drafts and qualitative exports are excluded from Git. Only `data/tbr_prison.csv` and `data/data_dictionary.csv` are allowed as public data files.
 
 ## Running
 
@@ -36,10 +37,13 @@ Tables, five 600 dpi figures (including the map), and timestamped HTML reports a
 
 ## Data and interpretation
 
-`data/tbr_prison.csv` contains aggregate intervention-level counts, not individual patient records. `intervention_id` identifies a row; `project_code` groups interventions within projects. Project codes are neutral identifiers (P01 to P35, numbered in extraction order) and do not name the grantee; `wave`, `country` and `year_implemented` describe the project. The CSV also retains selected screening criteria and category descriptions used to document the extraction.
+`data/tbr_prison.csv` contains aggregate intervention-level counts. `intervention_id` identifies a row; `project_code` groups interventions within projects. Project codes are neutral identifiers (P01 to P35, numbered in extraction order) and do not name the grantee; `wave`, `country` and `year_implemented` describe the project. The CSV also retains selected screening criteria and category descriptions used to document the extraction.
+
+[`data/data_dictionary.csv`](data/data_dictionary.csv) provides data context. The main points:
 
 - `country`, `who_region`, `year_implemented` and `wave` describe the project and its main implementation year.
 - `screened`, `presumptive`, `tested`, `tb_af` and `tb_bplus` are counts of people screened, classified presumptive, tested, diagnosed with all forms of TB and diagnosed with bacteriologically confirmed TB, respectively.
-- `screening_point` and `presumptive_criteria` describe the screening setting and criteria.
-- Indicators beginning `screening_stage_`, `screening_point_`, `screening_methods_`, `testing_methods_` and `subpopulation_` use 1 for present and 0 for absent. Fields ending `_other` contain descriptions rather than binary indicators. `screening_methods_cxr_ai` denotes computer-assisted chest X-ray screening.
-- Blank cells represent missing values. Zero is an observed count or an absent indicator. Missing counts must not be replaced with zero.
+- `screening_point` and `presumptive_criteria` describe the screening setting and criteria. "Intake" in the data is "Entry" in the paper.
+- `screening_stage_` columns record how people were reached (mass, entry, referral or exit screening). `screening_point_` columns record where in the prison pathway they were screened (entry, in prison, exit or after release).
+- Indicators beginning `screening_stage_`, `screening_point_`, `screening_methods_`, `testing_methods_` and `subpopulation_` use 1 for present and 0 for absent. Fields ending `_other` contain descriptions rather than binary indicators. `screening_methods_cxr_ai` denotes chest X-ray with artificial-intelligence reading. `screening_stage_other` is empty because every intervention fell within the four stages.
+- Blank cells represent missing values. Zero is an observed count or an absent indicator. Missing counts must not be replaced with zero. Three referral-based interventions have no screened count, so the number needed to screen (NNS) uses 64 of the 67 interventions. In `_other` columns, a blank means there was nothing outside the listed categories.
